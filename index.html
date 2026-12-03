@@ -13,12 +13,13 @@
 /* VOICE  hushed luxury: the archive section of a fashion house's own site
    IDEA   a webshop product page for a lot nobody has identified yet: withheld product shot, spec label, size grid
    PICTURE the withheld "look" tile: giant lot number over a redacted label, turning into the house wordmark when solved
-   COLOUR pure white, black ink, studio-backdrop grey; night is the inverse. No accent colour.
+   COLOUR pure white, black ink, studio-backdrop grey; night is the inverse. Scoring alone uses colour: green, yellow, red.
    TYPE   Archivo throughout: heavy and wide for wordmark, lot number and titles; regular width for text
    LAYOUT laptop: look tile left (sticky), clues and guess right, guess grid full width below. Phone: header, tile, clues, guess */
 :root{
   --bg:#ffffff; --ink:#000000; --mute:#666666; --hair:#e3e3e3; --photo:#efefee;
   --near:#cdcdcd; --hit-ink:#ffffff; --near-ink:#000000;
+  --green:#1f7a4d; --yellow:#e8b80c; --red:#c8322b;
   --display:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
   --text:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;
   --gl:max(16px,3vw,env(safe-area-inset-left,0px)); --gr:max(16px,3vw,env(safe-area-inset-right,0px));
@@ -63,7 +64,7 @@ a{color:inherit}
 .dist{display:flex;flex-direction:column;gap:4px;font-size:13px}
 .dist div{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:center}
 .dist s{text-decoration:none;display:block;background:var(--near);color:var(--near-ink);padding:2px 7px;text-align:right;min-width:24px;font-variant-numeric:tabular-nums}
-.dist s.me{background:var(--ink);color:var(--hit-ink)}
+.dist s.me{background:var(--green);color:#fff}
 
 /* Product page */
 .pdp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);padding-block:28px 40px;align-items:start}
@@ -127,14 +128,13 @@ h1{margin:0;font-family:var(--display);font-weight:700;font-stretch:100%;font-si
 .next{color:var(--mute);font-variant-numeric:tabular-nums}
 .share-fallback{width:100%;font:13px/1.4 var(--text);background:var(--photo);color:var(--ink);border:1px solid var(--hair);padding:8px}
 
-/* Guess grid, like a size grid: matches filled, near misses grey, misses struck through like sold-out sizes */
+/* Guess grid: green for a match, yellow for a year within 3, red for a miss */
 .grid-wrap{padding-bottom:48px}
 .grid-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px;border-bottom:1px solid var(--ink);padding-bottom:10px}
 .grid-head h2{margin:0;font-weight:700}
 .legend{display:flex;gap:6px 18px;flex-wrap:wrap;color:var(--mute);font-size:13px}
 .sw{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:1px solid var(--ink)}
-.sw.hit{background:var(--ink)} .sw.near{background:var(--near);border-color:var(--near)}
-.legend s{color:var(--mute)}
+.sw.hit{background:var(--green);border-color:var(--green)} .sw.near{background:var(--yellow);border-color:var(--yellow)} .sw.miss{background:var(--red);border-color:var(--red)}
 .cols,.grow{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(4,minmax(0,1fr))}
 .cols span{color:var(--mute);padding:10px 6px;text-align:center}
 .cols span:first-child{text-align:left;padding-left:0}
@@ -142,9 +142,9 @@ h1{margin:0;font-family:var(--display);font-weight:700;font-stretch:100%;font-si
 .cell{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:14px;font-weight:700;line-height:1.15;overflow-wrap:anywhere;border-left:1px solid var(--hair)}
 .cell.name{align-items:flex-start;text-align:left;border-left:0;padding-left:0;font-size:15px}
 .cell.name small{font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
-.cell.hit{background:var(--ink);color:var(--hit-ink);border-left-color:var(--ink)}
-.cell.near{background:var(--near);color:var(--near-ink);border-left-color:var(--near)}
-.cell.miss{color:var(--mute);font-weight:400;text-decoration:line-through}
+.cell.hit{background:var(--green);color:#fff;border-left-color:var(--green)}
+.cell.near{background:var(--yellow);color:#000;border-left-color:var(--yellow)}
+.cell.miss{background:var(--red);color:#fff;border-left-color:var(--red)}
 .cell em{font-style:normal;font-size:15px;line-height:1;text-decoration:none}
 .grow.new .cell:not(.name){animation:in .4s ease both}
 .grow.new .cell:nth-child(3){animation-delay:.07s}.grow.new .cell:nth-child(4){animation-delay:.14s}.grow.new .cell:nth-child(5){animation-delay:.21s}
@@ -201,9 +201,8 @@ footer b{color:var(--ink);font-weight:700}
     <div class="body">
       <p>Name today's archive collection in six guesses. Each wrong guess unlocks another clue; the sixth and last is the show's most iconic image.</p>
       <ul>
-        <li><b>Designer</b>, <b>Season</b> (SS or AW) and <b>City</b> fill in black on a match.</li>
-        <li><b>Year</b> fills in black on a match and grey within 3 years; the arrow points toward the answer.</li>
-        <li>Misses are struck through, like sold-out sizes.</li>
+        <li><b>Designer</b>, <b>Season</b> (SS or AW) and <b>City</b> turn green on a match and red on a miss.</li>
+        <li><b>Year</b> turns green on a match, yellow within 3 years and red otherwise; the arrow points toward the answer.</li>
         <li>Matches also fill in the withheld label on the left.</li>
       </ul>
       <p>A new lot drops at midnight, your local time. <b>Practice</b> serves random collections back to back, with unlimited guesses and the option to reveal the answer. <b>Streak</b> serves random collections with six guesses each: keep solving to build your run, and one miss ends it. Neither touches your daily record.</p>
@@ -254,7 +253,7 @@ footer b{color:var(--ink);font-weight:700}
   <section class="grid-wrap" aria-label="Guesses">
     <div class="grid-head">
       <h2 class="cap">Guesses</h2>
-      <div class="legend"><span><i class="sw hit"></i>Match</span><span><i class="sw near"></i>Year within 3</span><span><s>Struck</s> No match</span></div>
+      <div class="legend"><span><i class="sw hit"></i>Match</span><span><i class="sw near"></i>Year within 3</span><span><i class="sw miss"></i>No match</span></div>
     </div>
     <div class="cols cap"><span>Collection</span><span>Designer</span><span>Season</span><span>Year</span><span>City</span></div>
     <div id="rows"></div>
@@ -650,7 +649,7 @@ function renderRows(newest){
   $("rows").innerHTML=html;
 }
 function shareText(){
-  const m={hit:"⬛",near:"🔲",miss:"⬜"};
+  const m={hit:"🟩",near:"🟨",miss:"🟥"};
   const rows=state.guesses.map(l=>{const s=score(entryByLabel(l));return m[s.designer]+m[s.season]+m[s.year]+m[s.city];});
   if(mode==="practice") return `Archivle practice · ${state.won?`solved in ${state.guesses.length}`:`gave up after ${state.guesses.length}`}\n${rows.join("\n")}`;
   if(mode==="streak") return `Archivle streak · ${state.won?`${store.sm.run} in a row`:`ended at ${state.endedAt}`}\n${rows.join("\n")}`;

@@ -7,9 +7,9 @@ A daily guessing game for archive fashion. Each day there is one runway collecti
 - You get six guesses. Each wrong guess unlocks another clue.
 - Clues 1 to 3 are written for each collection. Clue 4 gives the city and decade, clue 5 the designer's initials, and clue 6 the show's most iconic image.
 - Each guess is scored on designer, season (SS or AW), year and city:
-  - A match fills in black.
-  - A year within 3 fills in grey, with an arrow pointing toward the answer.
-  - A miss is struck through.
+  - A match turns green.
+  - A year within 3 turns yellow, with an arrow pointing toward the answer.
+  - A miss turns red.
 - After the answer is revealed, a link finds the show on YouTube.
 
 ## Modes
