@@ -11,11 +11,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
 /* VOICE  hushed luxury: the archive section of a fashion house's own site
-   IDEA   a webshop product page for a lot nobody has identified yet: withheld product shot, spec label, size grid
-   PICTURE the withheld "look" tile: giant lot number over a redacted label, turning into the house wordmark when solved
+   IDEA   a webshop product page for a lot nobody has identified yet: clues as product notes, size grid
+   PICTURE the clue list ending in the show's iconic runway photo
    COLOUR pure white, black ink, studio-backdrop grey; night is the inverse. Scoring alone uses colour: green, yellow, red.
    TYPE   Archivo throughout: heavy and wide for wordmark, lot number and titles; regular width for text
-   LAYOUT laptop: look tile left (sticky), clues and guess right, guess grid full width below. Phone: header, tile, clues, guess */
+   LAYOUT one column: clues and guess, guess grid full width below */
 :root{
   --bg:#ffffff; --ink:#000000; --mute:#666666; --hair:#e3e3e3; --photo:#efefee;
   --near:#cdcdcd; --hit-ink:#ffffff; --near-ink:#000000;
@@ -67,17 +67,8 @@ a{color:inherit}
 .dist s.me{background:var(--green);color:#fff}
 
 /* Product page */
-.pdp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);padding-block:28px 40px;align-items:start}
-.look{margin:0;background:var(--photo);display:flex;flex-direction:column;aspect-ratio:4/5;max-height:min(780px,calc(100svh - 32px));width:100%;padding:18px 20px 20px;position:sticky;top:16px}
-.look-top{display:flex;justify-content:space-between;gap:12px}
-.look-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding-block:24px}
-.lotnum{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:clamp(84px,15vw,210px);line-height:.8;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
-.house{display:block;width:100%;font-family:var(--display);font-weight:800;font-stretch:115%;font-size:76px;line-height:.92;letter-spacing:-.045em;text-transform:uppercase;text-wrap:balance;overflow-wrap:normal}
-.withheld{color:var(--mute)}
-.spec{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--ink);padding-top:10px}
-.spec dt{color:var(--mute)}
-.spec dd{margin:3px 0 0;font-weight:700;font-size:16px;line-height:1.25;overflow-wrap:anywhere;min-height:1.25em}
-.spec dd.redact{color:transparent;background:var(--ink);height:14px;min-height:0;width:85%;margin-top:7px;user-select:none}
+.pdp{padding-block:28px 40px}
+.pdp .info{max-width:760px}
 
 .info{display:flex;flex-direction:column;gap:22px}
 .crumb{margin:0;color:var(--mute)}
@@ -153,9 +144,7 @@ footer{border-top:1px solid var(--ink);padding-block:16px 28px;display:flex;just
 footer b{color:var(--ink);font-weight:700}
 
 @media (max-width:820px){
-  .pdp{grid-template-columns:minmax(0,1fr);padding-top:16px}
-  .look{position:static;aspect-ratio:auto;max-height:none}
-  .look-mid{padding-block:28px 24px}
+  .pdp{padding-top:16px}
   .panel{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:600px){
@@ -166,8 +155,6 @@ footer b{color:var(--ink);font-weight:700}
   .nav{gap:14px}
   .stats b{font-size:30px}
   .bar span:first-child{display:none}
-  .look-mid{padding-block:18px 16px;gap:10px}
-  .lotnum{font-size:72px}
   .clues li.locked{display:none}
   .info{gap:18px}
   .cols,.grow{grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr))}
@@ -203,7 +190,6 @@ footer b{color:var(--ink);font-weight:700}
       <ul>
         <li><b>Designer</b>, <b>Season</b> (SS or AW) and <b>City</b> turn green on a match and red on a miss.</li>
         <li><b>Year</b> turns green on a match, yellow within 3 years and red otherwise; the arrow points toward the answer.</li>
-        <li>Matches also fill in the withheld label on the left.</li>
       </ul>
       <p>A new lot drops at midnight, your local time. <b>Practice</b> serves random collections back to back, with unlimited guesses and the option to reveal the answer. <b>Streak</b> serves random collections with six guesses each: keep solving to build your run, and one miss ends it. Neither touches your daily record.</p>
     </div>
@@ -219,16 +205,6 @@ footer b{color:var(--ink);font-weight:700}
   </section>
 
   <main class="pdp">
-    <figure class="look" id="look" aria-label="Withheld look">
-      <div class="look-top cap"><span id="lot">Lot 001</span><span id="date"></span></div>
-      <div class="look-mid" id="lookMid"></div>
-      <dl class="spec">
-        <div><dt class="cap">Designer</dt><dd id="fDesigner" class="redact">?</dd></div>
-        <div><dt class="cap">Season</dt><dd id="fSeason" class="redact">?</dd></div>
-        <div><dt class="cap">City</dt><dd id="fCity" class="redact">?</dd></div>
-      </dl>
-    </figure>
-
     <div class="info">
       <p class="crumb cap"><span id="crumb">Archive</span></p>
       <h1 id="title">Unidentified collection</h1>
@@ -564,16 +540,13 @@ function setMode(m){
     LOT=String(sm.run+1).padStart(2,"0");
     state={guesses:sm.guesses,done:false,won:false};
   }
-  $("lot").textContent=m==="daily"?`Lot ${LOT}`:m==="practice"?`Practice · round ${practiceRound}`:`Streak · ${sm.run} in a row`;
   $("giveUp").hidden = m!=="practice";
   $("modeDaily").setAttribute("aria-pressed",m==="daily");
   $("modePractice").setAttribute("aria-pressed",m==="practice");
   $("modeStreak").setAttribute("aria-pressed",m==="streak");
-  ["fDesigner","fSeason","fCity"].forEach(id=>{$(id).className="redact";$(id).textContent="?";});
   input.value="";submit.disabled=true;$("msg").textContent="";list.hidden=true;input.setAttribute("aria-expanded","false");
   render(false);
 }
-$("date").textContent=new Date().toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
 $("poolSize").textContent=ARCHIVE.length;
 
 function score(g){
@@ -589,27 +562,14 @@ function score(g){
 const entryByLabel = l => ARCHIVE.find(e=>label(e)===l);
 
 function renderLook(){
-  const look=$("look"), mid=$("lookMid");
-  look.classList.toggle("solved",state.done);
   if(state.done){
-    mid.innerHTML=`<b class="house">${esc(ANSWER.designer)}</b><span class="withheld cap">${state.won?"Identified":"Unclaimed"} · ${seasonCode(ANSWER)}</span>`;
-    fitHouse();
     $("title").textContent=ANSWER.name;
     $("crumb").textContent=`Archive / ${ANSWER.designer} / ${seasonCode(ANSWER)}`;
   } else {
-    mid.innerHTML=`<b class="lotnum">${esc(LOT)}</b><span class="withheld cap">Image withheld until identified</span>`;
     $("title").textContent="Unidentified collection";
     $("crumb").textContent=mode==="daily"?`Archive / Lot ${LOT}`:mode==="practice"?`Archive / Practice round ${practiceRound}`:`Archive / Streak, collection ${store.sm.run+1}`;
   }
 }
-/* Shrink the house wordmark until its longest word fits the tile, so names never break mid-word. */
-function fitHouse(){
-  const h=document.querySelector(".house"); if(!h) return;
-  let fs=Math.min(76,Math.max(30,h.clientWidth/5)); h.style.fontSize=fs+"px";
-  while(h.scrollWidth>h.clientWidth+1&&fs>16){fs-=2;h.style.fontSize=fs+"px";}
-}
-const lookObserver=new ResizeObserver(()=>fitHouse()); lookObserver.observe($("look"));
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitHouse);
 function renderClues(fresh){
   const n = state.done ? clueList.length : Math.min(clueList.length, state.guesses.length+1);
   $("clueCount").textContent = state.done ? `All ${clueList.length} clues` : `${n} of ${clueList.length} clues unlocked`;
@@ -626,11 +586,6 @@ function renderClues(fresh){
     img.addEventListener("error",fail);
     if(img.complete&&!img.naturalWidth) fail();
   });
-  const sc = state.guesses.map(l=>score(entryByLabel(l)));
-  const reveal=(id,ok,val)=>{const el=$(id);if(ok||state.done){el.textContent=val;el.classList.remove("redact");}};
-  reveal("fDesigner", sc.some(s=>s.designer==="hit"), ANSWER.designer);
-  reveal("fSeason", sc.some(s=>s.season==="hit"&&s.year==="hit"), seasonCode(ANSWER));
-  reveal("fCity", sc.some(s=>s.city==="hit"), ANSWER.city);
 }
 function renderRows(newest){
   let html="";
