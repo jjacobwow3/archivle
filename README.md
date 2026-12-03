@@ -37,6 +37,8 @@ Adding entries changes the order of future daily lots.
 
 ## Credits
 
-Photos in the final clue are freely licensed images from Wikimedia Commons, hot-linked from Wikimedia's servers. Each is credited in the game with its photographer, licence and a link to its file page. Collections without a free photo get a written description instead.
+Most photos in the final clue are freely licensed images from Wikimedia Commons, hot-linked from Wikimedia's servers. Each is credited in the game with its photographer, licence and a link to its file page. Collections without a photo get a written description instead.
+
+The one exception is the Balenciaga AW17 runway photo in `images/`. Its photographer and licence are unknown, so it carries no credit. It will be removed on request from the rights holder.
 
 The game is a fan project and is not affiliated with any of the designers or houses named.

@@ -331,6 +331,7 @@ const ARCHIVE = [
    clues:["A new designer's first collection for a storied Paris couture house.","Plaid tailoring with boxy, structured shoulders, drawing on the founder's architectural shapes.","Its head designer had just made his name with a collective known for a courier-logo T-shirt."]},
   {designer:"Balenciaga", name:"Bernie Logo", season:"AW", year:2017, city:"Paris",
    icon:"The house name redrawn like a 2016 campaign logo, on huge corporate tailoring.",
+   img:{src:"images/balenciaga-aw17.webp",cap:"A look from the show: the campaign-style logo on a T-shirt, layered over plaid",by:"",lic:"",page:""},
    clues:["The house's second menswear show under its new designer.","Huge, boxy tailoring and corporate suiting cut far too big.","The logo was redrawn to echo a US presidential campaign from 2016."]},
   {designer:"Balenciaga", name:"Dads", season:"SS", year:2018, city:"Paris",
    icon:"Models walking hand in hand with children, some carried on their shoulders.",
@@ -618,7 +619,7 @@ function renderClues(fresh){
     if(i>=n) return `<li class="locked"><i>${i+1}</i><p>${icon?"Iconic image · ":""}Unlocks after guess ${i}</p></li>`;
     if(!icon) return `<li class="${cls}"><i>${i+1}</i><p>${esc(c)}</p></li>`;
     const im=c.img;
-    return `<li class="${cls}"><i>${i+1}</i><div><p><span class="kicker cap">The iconic image</span>${esc(c.icon)}</p>${im?`<figure class="iconic"><img src="${esc(im.src)}" alt="${esc(im.cap)}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(im.cap)}. Photo: <a href="${esc(im.page)}" target="_blank" rel="noopener">${esc(im.by)}</a>, ${esc(im.lic)}, via Wikimedia Commons.</figcaption></figure>`:""}</div></li>`;
+    return `<li class="${cls}"><i>${i+1}</i><div><p><span class="kicker cap">The iconic image</span>${esc(c.icon)}</p>${im?`<figure class="iconic"><img src="${esc(im.src)}" alt="${esc(im.cap)}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(im.cap)}.${im.page?` Photo: <a href="${esc(im.page)}" target="_blank" rel="noopener">${esc(im.by)}</a>, ${esc(im.lic)}, via Wikimedia Commons.`:""}</figcaption></figure>`:""}</div></li>`;
   }).join("");
   /* Where images can't load (the Claude artifact blocks remote images), keep the written description and drop the empty frame. */
   $("clues").querySelectorAll(".iconic img").forEach(img=>{
