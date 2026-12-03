@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archivle</title>
+<meta name="description" content="A daily guessing game for archive fashion collections.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+/* VOICE  hushed luxury: the archive section of a fashion house's own site
+   IDEA   a webshop product page for a lot nobody has identified yet: withheld product shot, spec label, size grid
+   PICTURE the withheld "look" tile: giant lot number over a redacted label, turning into the house wordmark when solved
+   COLOUR pure white, black ink, studio-backdrop grey; night is the inverse. No accent colour.
+   TYPE   Archivo throughout: heavy and wide for wordmark, lot number and titles; regular width for text
+   LAYOUT laptop: look tile left (sticky), clues and guess right, guess grid full width below. Phone: header, tile, clues, guess */
+:root{
+  --bg:#ffffff; --ink:#000000; --mute:#666666; --hair:#e3e3e3; --photo:#efefee;
+  --near:#cdcdcd; --hit-ink:#ffffff; --near-ink:#000000;
+  --display:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --text:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;
+  --gl:max(16px,3vw,env(safe-area-inset-left,0px)); --gr:max(16px,3vw,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b0b0b; --ink:#f1f1f1; --mute:#9b9b9b; --hair:#262626; --photo:#171717;
+  --near:#555555; --hit-ink:#000000; --near-ink:#ffffff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b0b0b; --ink:#f1f1f1; --mute:#9b9b9b; --hair:#262626; --photo:#171717;
+  --near:#555555; --hit-ink:#000000; --near-ink:#ffffff; color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.cap{font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+.wrap{max-width:1240px;margin:0 auto;padding-left:var(--gl);padding-right:var(--gr)}
+
+/* Announcement bar + header */
+.bar{background:var(--ink);color:var(--bg);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;padding:9px var(--gr) 9px var(--gl);text-align:center}
+.bar b{font-weight:400;font-variant-numeric:tabular-nums}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding-block:14px;border-bottom:1px solid var(--ink)}
+.mark{grid-column:2;grid-row:1;margin:0;font-family:var(--display);font-weight:800;font-stretch:118%;font-size:clamp(28px,3.6vw,38px);line-height:1;letter-spacing:-.045em;text-transform:uppercase}
+.nav{display:flex;gap:22px;align-items:center}
+.nav button{background:none;border:0;padding:0;min-height:44px;color:var(--mute)}
+.nav button:hover{color:var(--ink)}
+.nav button[aria-pressed="true"],.nav button[aria-expanded="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.modes{grid-column:1;grid-row:1}
+.util{grid-column:3;grid-row:1;justify-content:flex-end}
+
+/* Info drawers */
+.panel{border-bottom:1px solid var(--ink);padding-block:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 40px}
+.panel h2{margin:0;font-weight:700}
+.panel p,.panel ul{margin:0;max-width:64ch}
+.panel ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.panel .body{display:flex;flex-direction:column;gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stats b{display:block;font-family:var(--display);font-weight:800;font-stretch:112%;font-size:40px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mute)}
+.dist{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.dist div{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;align-items:center}
+.dist s{text-decoration:none;display:block;background:var(--near);color:var(--near-ink);padding:2px 7px;text-align:right;min-width:24px;font-variant-numeric:tabular-nums}
+.dist s.me{background:var(--ink);color:var(--hit-ink)}
+
+/* Product page */
+.pdp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);padding-block:28px 40px;align-items:start}
+.look{margin:0;background:var(--photo);display:flex;flex-direction:column;aspect-ratio:4/5;max-height:min(780px,calc(100svh - 32px));width:100%;padding:18px 20px 20px;position:sticky;top:16px}
+.look-top{display:flex;justify-content:space-between;gap:12px}
+.look-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding-block:24px}
+.lotnum{font-family:var(--display);font-weight:800;font-stretch:125%;font-size:clamp(84px,15vw,210px);line-height:.8;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.house{display:block;width:100%;font-family:var(--display);font-weight:800;font-stretch:115%;font-size:76px;line-height:.92;letter-spacing:-.045em;text-transform:uppercase;text-wrap:balance;overflow-wrap:normal}
+.withheld{color:var(--mute)}
+.spec{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--ink);padding-top:10px}
+.spec dt{color:var(--mute)}
+.spec dd{margin:3px 0 0;font-weight:700;font-size:16px;line-height:1.25;overflow-wrap:anywhere;min-height:1.25em}
+.spec dd.redact{color:transparent;background:var(--ink);height:14px;min-height:0;width:85%;margin-top:7px;user-select:none}
+
+.info{display:flex;flex-direction:column;gap:22px}
+.crumb{margin:0;color:var(--mute)}
+h1{margin:0;font-family:var(--display);font-weight:700;font-stretch:100%;font-size:clamp(32px,3.8vw,46px);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+.lede{margin:-10px 0 0;color:var(--mute)}
+.clues{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.clues li{display:grid;grid-template-columns:2.4em minmax(0,1fr);gap:8px;padding:13px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+.clues li i{font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.clues p{margin:0;max-width:62ch}
+.clues li.locked p{color:var(--mute);font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+.clues li.fresh p,.clues li.fresh .iconic{animation:in .5s ease}
+.clues .kicker{display:block;color:var(--mute);margin-bottom:4px}
+.iconic{margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
+.iconic img{display:block;width:100%;max-height:440px;object-fit:contain;background:var(--photo)}
+.iconic figcaption{font-size:13px;color:var(--mute)}
+.iconic figcaption a{color:inherit;text-underline-offset:3px}
+.iconic.noimg{display:none}
+.mute{color:var(--mute)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Guess field */
+.guessbox{display:flex;flex-direction:column;gap:10px}
+.guessbox label{color:var(--mute)}
+.field{position:relative}
+#guess{width:100%;font:inherit;font-size:17px;padding:12px 0;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--ink);border-radius:0}
+#guess::placeholder{color:var(--mute)}
+#guess:focus-visible{outline:0;border-bottom-width:2px;padding-bottom:11px}
+#submit{height:50px;width:100%;background:var(--ink);color:var(--bg);border:0;border-radius:0}
+#submit:disabled{opacity:.3;cursor:not-allowed}
+.list{position:absolute;left:0;right:0;top:100%;z-index:5;margin:0;padding:0;list-style:none;background:var(--bg);border:1px solid var(--ink);border-top:0;max-height:300px;overflow:auto}
+.list li{padding:11px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--hair)}
+.list li small{font-size:13px;color:var(--mute);white-space:nowrap}
+.list li[aria-selected="true"],.list li:hover{background:var(--photo)}
+.list li.used{opacity:.4;pointer-events:none;text-decoration:line-through}
+.msg{min-height:1.3em;font-size:13px;color:var(--mute);margin:0}
+.textlink{align-self:flex-start;background:none;border:0;padding:6px 0;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:4px}
+.textlink:hover{color:var(--ink)}
+
+/* Result */
+.result{display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--ink);padding-top:18px}
+.result h2{margin:0;font-family:var(--display);font-weight:700;font-size:26px;line-height:1.1;letter-spacing:-.02em}
+.result p{margin:0;max-width:62ch}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:8px}
+.btn{height:50px;padding:0 16px;background:var(--ink);color:var(--bg);border:1px solid var(--ink);border-radius:0}
+.btn.ghost{background:transparent;color:var(--ink)}
+.watch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;border-block:1px solid var(--hair);text-decoration:none}
+.watch:hover span:first-child{text-decoration:underline;text-underline-offset:4px}
+.next{color:var(--mute);font-variant-numeric:tabular-nums}
+.share-fallback{width:100%;font:13px/1.4 var(--text);background:var(--photo);color:var(--ink);border:1px solid var(--hair);padding:8px}
+
+/* Guess grid, like a size grid: matches filled, near misses grey, misses struck through like sold-out sizes */
+.grid-wrap{padding-bottom:48px}
+.grid-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px 24px;border-bottom:1px solid var(--ink);padding-bottom:10px}
+.grid-head h2{margin:0;font-weight:700}
+.legend{display:flex;gap:6px 18px;flex-wrap:wrap;color:var(--mute);font-size:13px}
+.sw{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border:1px solid var(--ink)}
+.sw.hit{background:var(--ink)} .sw.near{background:var(--near);border-color:var(--near)}
+.legend s{color:var(--mute)}
+.cols,.grow{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(4,minmax(0,1fr))}
+.cols span{color:var(--mute);padding:10px 6px;text-align:center}
+.cols span:first-child{text-align:left;padding-left:0}
+.grow{border-bottom:1px solid var(--hair)}
+.cell{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:14px;font-weight:700;line-height:1.15;overflow-wrap:anywhere;border-left:1px solid var(--hair)}
+.cell.name{align-items:flex-start;text-align:left;border-left:0;padding-left:0;font-size:15px}
+.cell.name small{font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+.cell.hit{background:var(--ink);color:var(--hit-ink);border-left-color:var(--ink)}
+.cell.near{background:var(--near);color:var(--near-ink);border-left-color:var(--near)}
+.cell.miss{color:var(--mute);font-weight:400;text-decoration:line-through}
+.cell em{font-style:normal;font-size:15px;line-height:1;text-decoration:none}
+.grow.new .cell:not(.name){animation:in .4s ease both}
+.grow.new .cell:nth-child(3){animation-delay:.07s}.grow.new .cell:nth-child(4){animation-delay:.14s}.grow.new .cell:nth-child(5){animation-delay:.21s}
+
+footer{border-top:1px solid var(--ink);padding-block:16px 28px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 24px;color:var(--mute)}
+footer b{color:var(--ink);font-weight:700}
+
+@media (max-width:820px){
+  .pdp{grid-template-columns:minmax(0,1fr);padding-top:16px}
+  .look{position:static;aspect-ratio:auto;max-height:none}
+  .look-mid{padding-block:28px 24px}
+  .panel{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+  .top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:2px;padding-block:12px 0}
+  .mark{grid-column:1/-1;text-align:center}
+  .modes{grid-column:1;grid-row:2}
+  .util{grid-column:2;grid-row:2;justify-content:flex-end}
+  .nav{gap:14px}
+  .stats b{font-size:30px}
+  .bar span:first-child{display:none}
+  .look-mid{padding-block:18px 16px;gap:10px}
+  .lotnum{font-size:72px}
+  .clues li.locked{display:none}
+  .info{gap:18px}
+  .cols,.grow{grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr))}
+  .cols span{font-size:12px;text-transform:none;letter-spacing:0;padding-inline:2px}
+  .cell{font-size:12px;padding:4px 3px;min-height:54px}
+  .cell.name{font-size:13px}
+  .cell.name small{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bar cap" role="note"><span>One archive collection a day</span><span>Next lot in <b id="barNext">--:--:--</b></span></div>
+
+<div class="wrap">
+  <header class="top">
+    <p class="mark">Archivle</p>
+    <nav class="nav modes cap" aria-label="Game mode">
+      <button id="modeDaily" aria-pressed="true">Daily</button>
+      <button id="modePractice" aria-pressed="false">Practice</button>
+      <button id="modeStreak" aria-pressed="false">Streak</button>
+    </nav>
+    <nav class="nav util cap" aria-label="Panels">
+      <button id="helpBtn" aria-expanded="false" aria-controls="help">Info</button>
+      <button id="statsBtn" aria-expanded="false" aria-controls="statsPanel">Record</button>
+    </nav>
+  </header>
+
+  <section class="panel" id="help" hidden>
+    <h2 class="cap">How to play</h2>
+    <div class="body">
+      <p>Name today's archive collection in six guesses. Each wrong guess unlocks another clue; the sixth and last is the show's most iconic image.</p>
+      <ul>
+        <li><b>Designer</b>, <b>Season</b> (SS or AW) and <b>City</b> fill in black on a match.</li>
+        <li><b>Year</b> fills in black on a match and grey within 3 years; the arrow points toward the answer.</li>
+        <li>Misses are struck through, like sold-out sizes.</li>
+        <li>Matches also fill in the withheld label on the left.</li>
+      </ul>
+      <p>A new lot drops at midnight, your local time. <b>Practice</b> serves random collections back to back, with unlimited guesses and the option to reveal the answer. <b>Streak</b> serves random collections with six guesses each: keep solving to build your run, and one miss ends it. Neither touches your daily record.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="statsPanel" hidden>
+    <h2 class="cap">Your record</h2>
+    <div class="body">
+      <div class="stats cap" id="statsGrid"></div>
+      <div class="dist" id="dist"></div>
+      <p class="mute" id="modeRecord"></p>
+    </div>
+  </section>
+
+  <main class="pdp">
+    <figure class="look" id="look" aria-label="Withheld look">
+      <div class="look-top cap"><span id="lot">Lot 001</span><span id="date"></span></div>
+      <div class="look-mid" id="lookMid"></div>
+      <dl class="spec">
+        <div><dt class="cap">Designer</dt><dd id="fDesigner" class="redact">?</dd></div>
+        <div><dt class="cap">Season</dt><dd id="fSeason" class="redact">?</dd></div>
+        <div><dt class="cap">City</dt><dd id="fCity" class="redact">?</dd></div>
+      </dl>
+    </figure>
+
+    <div class="info">
+      <p class="crumb cap"><span id="crumb">Archive</span></p>
+      <h1 id="title">Unidentified collection</h1>
+      <p class="lede" id="clueCount"></p>
+      <ol class="clues" id="clues"></ol>
+
+      <section class="guessbox" id="guessbox">
+        <label class="cap" for="guess">Your guess</label>
+        <div class="field">
+          <input id="guess" type="text" autocomplete="off" placeholder="Search designer or collection" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list">
+          <ul class="list" id="list" role="listbox" hidden></ul>
+        </div>
+        <button id="submit" class="cap" disabled>Submit guess</button>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <button class="textlink" id="giveUp" hidden>Reveal the answer</button>
+      </section>
+
+      <section class="result" id="result" hidden aria-live="polite"></section>
+    </div>
+  </main>
+
+  <section class="grid-wrap" aria-label="Guesses">
+    <div class="grid-head">
+      <h2 class="cap">Guesses</h2>
+      <div class="legend"><span><i class="sw hit"></i>Match</span><span><i class="sw near"></i>Year within 3</span><span><s>Struck</s> No match</span></div>
+    </div>
+    <div class="cols cap"><span>Collection</span><span>Designer</span><span>Season</span><span>Year</span><span>City</span></div>
+    <div id="rows"></div>
+  </section>
+
+  <footer class="cap"><b>Archivle</b><span><span id="poolSize"></span> collections in the archive</span><span>New lot at midnight, local time</span></footer>
+</div>
+
+<script>
+/* ---------- The archive ----------
+   Add entries here. Fields: designer, name (collection), season "SS"/"AW", year (season year), city,
+   and three written clues, vaguest first. Two more clues are generated automatically.
+   Optional: video:"https://www.youtube.com/watch?v=..." to link a specific show film; otherwise the
+   answer screen links a YouTube search for the show. */
+const ARCHIVE = [
+  {designer:"Raf Simons", name:"Riot Riot Riot", season:"AW", year:2001, city:"Paris",
+   icon:"A boy swamped in an oversized camouflage bomber, its sleeves and back layered with patches.",
+   clues:["A menswear collection whose title is one word said three times.","Oversized bombers covered in patches and printed with camouflage became the grail pieces.","Its jackets are among the most expensive menswear on the resale market today."]},
+  {designer:"Raf Simons", name:"Closer", season:"AW", year:2003, city:"Paris",
+   icon:"A hooded parka with a stark post-punk record sleeve printed across its back.",
+   clues:["Parkas and knits carried record sleeve artwork.","The graphics came from Peter Saville's designs for two Manchester bands.","The title is shared with a 1980 post-punk album."]},
+  {designer:"Raf Simons", name:"Virginia Creeper", season:"AW", year:2002, city:"Paris",
+   icon:"Pale boys in varsity jackets and camping gear, like a school trip gone strangely wrong.",
+   clues:["The title is also the name of a climbing vine that covers old campus walls.","Varsity and camping clothes, shown like an eerie school trip in a dark wood.","It sits between the designer's two most collected seasons, a year after the bombers and a year before the record-sleeve parkas."]},
+  {designer:"Raf Simons", name:"History of My World", season:"SS", year:2005, city:"Paris",
+   icon:"A retrospective line-up, the label's first ten years reworked look by look.",
+   clues:["A tenth-anniversary collection, looking back over the label's first decade.","The show's invitation was built around a poem by Peter De Potter.","It was first titled 'History of the World'; one added word made it personal."]},
+  {designer:"Raf Simons", name:"Radioactivity", season:"AW", year:1998, city:"Paris",
+   icon:"A spider-web knit stretched over a plain jersey top.",
+   img:{src:"https://upload.wikimedia.org/wikipedia/commons/1/1e/Raf_Simons_Spiderweb_sweater%2C_AW_1998-99.jpg",cap:"The spider-web sweater, RISD Museum",by:"RISD Museum",lic:"CC0",page:"https://commons.wikimedia.org/wiki/File:Raf_Simons_Spiderweb_sweater,_AW_1998-99.jpg"},
+   clues:["A spider-web knit from this season is now held by an American art museum.","Four models were styled like the band on the cover of 'The Man-Machine': red shirts, black ties.","The title is a 1975 album by Kraftwerk."]},
+  {designer:"Raf Simons", name:"Sterling Ruby", season:"AW", year:2014, city:"Paris",
+   icon:"Bleach-splattered denim and patched coats that looked lifted off an artist's studio floor.",
+   clues:["A menswear season co-signed with a Los Angeles artist, whose name sat beside the designer's on the label.","Bleached, paint-splattered and patched pieces that looked like studio workwear.","The two had first worked together on a bleached-denim capsule in 2009."]},
+  {designer:"Raf Simons", name:"Mapplethorpe", season:"SS", year:2017, city:"Florence",
+   icon:"Oversized shirts printed with black-and-white photographs of flowers and of Patti Smith.",
+   clues:["Shown as the guest designer at a menswear trade fair, inside a former railway station.","The foundation of a late New York photographer approached the designer to work with the archive.","Portraits of Patti Smith and flower still lifes were printed onto the clothes."]},
+  {designer:"Number (N)ine", name:"Touch Me I'm Sick", season:"AW", year:2003, city:"Tokyo",
+   icon:"A worn-in flannel shirt over a holey knit: grunge cut like luxury.",
+   clues:["Grunge turned into luxury: worn-in flannel, holey knits and cardigans.","The collection is a tribute to a Seattle frontman who died in 1994.","The title comes from a 1988 Mudhoney single."]},
+  /* Dior Homme under Hedi Slimane. Seasons and soundtracks per Wikipedia's Dior Homme collection table. */
+  {designer:"Dior Homme", name:"Luster", season:"AW", year:2003, city:"Paris",
+   icon:"Rail-thin boys in razor-sharp black suits.",
+   clues:["Razor-thin tailoring from the designer who rebuilt a Paris house's menswear around the skinny silhouette.","The designer's fifth show for the label.","Its soundtrack was 'Change Yourself' by Bosco."]},
+  {designer:"Dior Homme", name:"Strip", season:"SS", year:2004, city:"Paris",
+   icon:"Narrow black suits and skinny ties on very slim boys.",
+   clues:["A spring collection from the years when men dieted to fit the house's skinny suits.","The designer's sixth show for the label.","The soundtrack was a DSL track that shares the collection's name."]},
+  {designer:"Dior Homme", name:"Victim of the Crime", season:"AW", year:2004, city:"Paris",
+   icon:"Skinny tailoring with rock-band styling, walked to a song by Phoenix.",
+   clues:["Officially untitled; collectors named it after its soundtrack.","The designer's seventh show for the label.","The song was by the French band Phoenix."]},
+  {designer:"Dior Homme", name:"In the Morning", season:"AW", year:2005, city:"Paris",
+   icon:"Indie-rock boys in skinny jackets and drainpipe trousers, walked to a Razorlight song.",
+   clues:["An untitled season that fans named after its soundtrack.","Also referred to as 'Everybody Just Looks the Same'.","The song was by Razorlight."]},
+  {designer:"Dior Homme", name:"theworldwasamessbuthishairwasperfect", season:"SS", year:2006, city:"Paris",
+   icon:"Indie boys with carefully messy hair in skinny jackets.",
+   clues:["An untitled season that fans named after a British indie song.","The designer's tenth show for the label.","The song was by The Rakes, and its title is a whole sentence about hair."]},
+  {designer:"Dior Homme", name:"These Grey Days", season:"AW", year:2006, city:"Paris",
+   icon:"Grey, narrow winter tailoring on very thin boys.",
+   clues:["An untitled winter season that fans named after its music.","The designer's eleventh show, and his second-to-last winter collection for the label.","The soundtrack was by the London band Eight Legs."]},
+  {designer:"Dior Homme", name:"We Look Good Together", season:"SS", year:2007, city:"Paris",
+   icon:"Slim spring tailoring on skinny indie boys.",
+   clues:["The designer's last spring collection for the label.","An officially titled season named after its soundtrack.","The song was by Littl'ans."]},
+  {designer:"Dior Homme", name:"Navigate", season:"AW", year:2007, city:"Paris",
+   icon:"One last line-up of narrow black tailoring before the designer left the house.",
+   clues:["The designer's final show for the label before he left in 2007.","Its title is a single verb, said twice in the song it came from.","The soundtrack was by These New Puritans."]},
+  {designer:"Vetements", name:"DHL", season:"SS", year:2016, city:"Paris",
+   icon:"A plain yellow T-shirt with a red courier logo, sold at luxury prices.",
+   clues:["Shown in a kitsch Chinese banquet restaurant in the Belleville area of Paris.","Its breakout piece was a yellow T-shirt bearing a courier company's logo, sold at luxury prices.","That same year, the collective's head designer was named creative director of Balenciaga."]},
+  {designer:"Vetements", name:"American Cathedral", season:"AW", year:2016, city:"Paris",
+   icon:"Shrunken hoodies with trench coats and thigh-high boots, walked past guests in church pews.",
+   clues:["Shown in a Paris church, with guests seated in the pews.","Reviewers read it as a sullen meditation on Americana, heavy on slogans.","Hoodies, some shrunken to stretch the silhouette, worn with trench coats and thigh-high boots."]},
+  /* Balenciaga under Demna (2015-2025) */
+  {designer:"Balenciaga", name:"Demna Debut", season:"AW", year:2016, city:"Paris",
+   icon:"Plaid coats with boxy, structured shoulders that stood away from the body.",
+   clues:["A new designer's first collection for a storied Paris couture house.","Plaid tailoring with boxy, structured shoulders, drawing on the founder's architectural shapes.","Its head designer had just made his name with a collective known for a courier-logo T-shirt."]},
+  {designer:"Balenciaga", name:"Bernie Logo", season:"AW", year:2017, city:"Paris",
+   icon:"The house name redrawn like a 2016 campaign logo, on huge corporate tailoring.",
+   clues:["The house's second menswear show under its new designer.","Huge, boxy tailoring and corporate suiting cut far too big.","The logo was redrawn to echo a US presidential campaign from 2016."]},
+  {designer:"Balenciaga", name:"Dads", season:"SS", year:2018, city:"Paris",
+   icon:"Models walking hand in hand with children, some carried on their shoulders.",
+   clues:["A menswear show about everyday fatherhood.","Many models walked holding children or carrying them on their shoulders.","Fleece, cargo shorts and dad-style suiting in place of runway glamour."]},
+  {designer:"Balenciaga", name:"LED Tunnel", season:"SS", year:2019, city:"Paris",
+   icon:"Models walking through a tunnel of glowing screens.",
+   clues:["Models walked through a tunnel wrapped in screens.","Digital artist Jon Rafman created the video on its walls.","Square, sculpted shoulders on jackets and coats."]},
+  {designer:"Balenciaga", name:"Parliament", season:"SS", year:2020, city:"Paris",
+   icon:"Models in sober suits walking past rows of blue seats in a mock parliament.",
+   clues:["The set was a hemicycle of blue seats, like a legislative chamber.","Models walked as politicians, bureaucrats and office workers.","A satire of power dressing, from grey suits to wide-shouldered skirt suits."]},
+  {designer:"Balenciaga", name:"Flooded Runway", season:"AW", year:2020, city:"Paris",
+   icon:"Models wading through black water beneath a burning sky.",
+   clues:["Models walked through ankle-deep black water.","A screen overhead showed storms, fire and apocalyptic skies.","Front-row seats were left soaked in an exaggerated climate-crisis setting."]},
+  {designer:"Balenciaga", name:"Afterworld: The Age of Tomorrow", season:"AW", year:2021, city:"Paris",
+   icon:"A video-game city, its characters dressed in the collection.",
+   clues:["No runway at all: the collection was released as something you could play.","Players walked through a future city, meeting models wearing the clothes.","It was a video game, launched during the pandemic."]},
+  {designer:"Balenciaga", name:"The Simpsons", season:"SS", year:2022, city:"Paris",
+   icon:"Celebrities on a red carpet outside a Paris theatre, then a cartoon on the screen inside.",
+   clues:["Guests walked a red carpet into a Paris theatre, filmed like a film premiere.","Celebrities arriving on the carpet were part of the show itself.","Inside, the audience watched a special episode of a long-running cartoon."]},
+  {designer:"Balenciaga", name:"Snowstorm", season:"AW", year:2022, city:"Paris",
+   icon:"Models fighting through a blizzard inside a glass ring, clutching leather bags shaped like rubbish bags.",
+   clues:["Models fought through a blizzard inside a glass enclosure.","Shown days after the invasion of Ukraine; the designer read a poem in Ukrainian.","Some models carried leather bags styled to look like rubbish bags."]},
+  {designer:"Balenciaga", name:"Mud Show", season:"SS", year:2023, city:"Paris",
+   icon:"Models trudging through a vast pit of mud.",
+   clues:["The runway was a vast pit of mud.","The set was by artist Santiago Sierra.","A rapper and producer opened the show in a mud-splattered bomber."]},
+  {designer:"Gucci", name:"Demna Debut", season:"AW", year:2026, city:"Milan",
+   icon:"Kate Moss walking away in a backless gown, a double-G thong showing.",
+   clues:["A new designer's first runway for a Florentine house, after a decade leading another label.","The set filled a Milan exhibition hall with replicas of Uffizi statues.","Kate Moss closed the show in a backless gown that revealed a double-G thong, a nod to the house's Tom Ford years."]},
+  {designer:"Dsquared2", name:"Menswear '1940s Jazz'", season:"AW", year:2013, city:"Milan",
+   icon:"Oversized hats and long tailored coats that the internet decided looked like wizard-school uniforms.",
+   clues:["A 1940s story shown in a Milan nightclub, mixing sharp tailoring with military pieces.","Plaid double-breasted blazers, oversized hats, and jackets wired at the hem to look mid-dance.","The internet has since given this runway a wizard-school nickname: Mogwarts."]},
+  {designer:"Undercover", name:"Scab", season:"SS", year:2003, city:"Paris",
+   icon:"Veiled, burqa-like finale looks after a run of crust-punk layers.",
+   clues:["The label's first runway show in Paris.","Crust punk was the starting point; the finale sent out veiled, burqa-like looks.","The Tokyo label's founder also co-ran a Harajuku shop with Nigo."]},
+  {designer:"Comme des Garçons", name:"Body Meets Dress, Dress Meets Body", season:"SS", year:1997, city:"Paris",
+   icon:"Blue-and-white gingham stuffed with pads into lumps at the hip and back.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Lumps_and_Bumps%2C_Collection_SS_1997._Comme_des_Gar%C3%A7ons.jpg/960px-Lumps_and_Bumps%2C_Collection_SS_1997._Comme_des_Gar%C3%A7ons.jpg",cap:"Padded gingham from the collection, on display",by:"we-make-money-not-art",lic:"CC BY-SA 2.0",page:"https://commons.wikimedia.org/wiki/File:Lumps_and_Bumps,_Collection_SS_1997._Comme_des_Gar%C3%A7ons.jpg"},
+   clues:["Padded bulges distorted the silhouette at the hip, back and shoulder.","Critics nicknamed it 'Lumps and Bumps'.","Merce Cunningham later used the pieces as costumes for a dance work."]},
+  {designer:"Alexander McQueen", name:"Plato's Atlantis", season:"SS", year:2010, city:"Paris",
+   icon:"Models teetering on 'Armadillo' shoes in digitally printed reptile dresses.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Platos_Atlantis_at_Savage_Beauty.jpg/960px-Platos_Atlantis_at_Savage_Beauty.jpg",cap:"Reptile-print dresses and Armadillo shoes at the V&A",by:"walter sedriks",lic:"CC BY 2.0",page:"https://commons.wikimedia.org/wiki/File:Platos_Atlantis_at_Savage_Beauty.jpg"},
+   clues:["The last collection its designer completed in full.","Digitally engineered reptile prints and towering 'Armadillo' shoes.","It was the first show streamed live online, and a pop star premiered a single during it."]},
+  {designer:"Alexander McQueen", name:"No. 13", season:"SS", year:1999, city:"London",
+   icon:"A white dress spinning on a turntable while two robot arms spray it with paint.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/House_of_McQueen_exhibition_2025_03.jpg/960px-House_of_McQueen_exhibition_2025_03.jpg",cap:"A dress from the show, on display in 2025",by:"Epicgenius",lic:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:House_of_McQueen_exhibition_2025_03.jpg"},
+   clues:["The finale was a white dress spray-painted on a turning platform.","Two industrial robot arms did the painting.","Paralympian Aimee Mullins walked in carved wooden prosthetic legs."]},
+  {designer:"Alexander McQueen", name:"Highland Rape", season:"AW", year:1995, city:"London",
+   icon:"Models staggering out in torn lace, slashed leather and tartan.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Works_by_Alexander_McQueen_%2C_Savage_Beauty_at_V%26A.jpg/960px-Works_by_Alexander_McQueen_%2C_Savage_Beauty_at_V%26A.jpg",cap:"Torn lace and slashed leather from the show, at the V&A",by:"Isabell Schulz",lic:"CC BY-SA 2.0",page:"https://commons.wikimedia.org/wiki/File:Works_by_Alexander_McQueen_,_Savage_Beauty_at_V%26A.jpg"},
+   clues:["The first time the designer showed torn lace, which became a signature.","It was a statement on Britain's historical treatment of Scotland.","The provocative title drew fierce press criticism."]},
+  {designer:"Alexander McQueen", name:"The Birds", season:"SS", year:1995, city:"London",
+   icon:"Sharp tailoring printed with flying birds, as if a flock had crossed the runway.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Bird_jacket_by_Alexander_McQueen_%2851531%29.jpg/960px-Bird_jacket_by_Alexander_McQueen_%2851531%29.jpg",cap:"Look 33, a bird-print jacket from the show, at The Met",by:"Rhododendrites",lic:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Bird_jacket_by_Alexander_McQueen_(51531).jpg"},
+   clues:["Sharp little jackets and pencil skirts, some printed with tyre tracks as if run over.","Some models wore opaque white contact lenses.","The title comes from a 1963 Hitchcock film, and bird silhouettes covered some of the clothes."]},
+  {designer:"Alexander McQueen", name:"Joan", season:"AW", year:1998, city:"London",
+   icon:"A model in a red hooded catsuit standing inside a ring of fire.",
+   img:{src:"https://upload.wikimedia.org/wikipedia/commons/3/31/Joan_Look_42_from_Alexander_McQueen_Savage_Beauty.jpg",cap:"The jacket from Look 42, at the Met's 2011 retrospective",by:"petrr",lic:"CC BY 2.0",page:"https://commons.wikimedia.org/wiki/File:Joan_Look_42_from_Alexander_McQueen_Savage_Beauty.jpg"},
+   clues:["Medieval martyrdom and persecution, with a nod to a beheaded Scottish queen.","The designer's red, black and yellow clan tartan came back.","For the finale, a model in a red hooded catsuit stood inside a ring of fire."]},
+  {designer:"Alexander McQueen", name:"The Overlook", season:"AW", year:1999, city:"London",
+   icon:"A model locked into a corset of coiled aluminium, like a living spring.",
+   img:{src:"https://upload.wikimedia.org/wikipedia/commons/7/79/Fitting_of_the_Coiled_Corset_%28cropped%29.jpg",cap:"The coiled aluminium corset, Look 47, made with jeweller Shaun Leane",by:"Shaun Leane",lic:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Fitting_of_the_Coiled_Corset_(cropped).jpg"},
+   clues:["The audience looked into a set sealed like a giant snow globe.","Ice skaters circled among birch trees and drifts of fake snow.","Named after the hotel in Stanley Kubrick's 'The Shining'."]},
+  {designer:"Alexander McQueen", name:"What a Merry-Go-Round", season:"AW", year:2001, city:"London",
+   icon:"Clown-faced models circling a carousel.",
+   clues:["Clown make-up and a sinister take on childhood, carnivals and circuses.","The Child Catcher from 'Chitty Chitty Bang Bang' was a reference.","The designer's last show in his home city; every later collection showed in Paris."]},
+  {designer:"Alexander McQueen", name:"Irere", season:"SS", year:2003, city:"Paris",
+   icon:"A dress of countless layers of fabric, rippling like an oyster shell.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/McQueen%2C_Mus%C3%A9e_des_beaux-arts_-_37.jpg/960px-McQueen%2C_Mus%C3%A9e_des_beaux-arts_-_37.jpg",cap:"Look 20, the shipwreck dress, at the Musée des beaux-arts du Québec",by:"LilianaUwU",lic:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:McQueen,_Mus%C3%A9e_des_beaux-arts_-_37.jpg"},
+   clues:["Told in three acts: a shipwreck, then pirates and conquistadors, then the rainforest.","The title is said to mean 'transformation' in an Amazonian language.","Its 'Oyster' dress was built from layer upon layer of ruffled fabric."]},
+  {designer:"Hussein Chalayan", name:"Afterwords", season:"AW", year:2000, city:"London",
+   icon:"A wooden coffee table that telescoped into a skirt.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Coffee_table_skirt_Hussein_Chalayan.jpg/960px-Coffee_table_skirt_Hussein_Chalayan.jpg",cap:"The coffee-table skirt, on display",by:"Manuelarosi",lic:"CC BY-SA 3.0",page:"https://commons.wikimedia.org/wiki/File:Coffee_table_skirt_Hussein_Chalayan.jpg"},
+   clues:["Models seemed to pack up an entire living room on stage.","Chair covers became dresses and the chairs folded into suitcases.","A wooden coffee table telescoped into a skirt."]},
+  {designer:"Jean Paul Gaultier", name:"Les Tatouages", season:"SS", year:1994, city:"Paris",
+   icon:"Sheer mesh tops printed like tattooed skin, worn with piercings.",
+   clues:["Sheer, skin-tight mesh tops printed to look like tattooed skin.","Styled with piercings and body-modification references.","Its printed tulle tops are some of the most collected '90s pieces from the house."]},
+  {designer:"Vivienne Westwood", name:"Pirate", season:"AW", year:1981, city:"London",
+   icon:"Squiggle prints, billowing shirts and slouchy pirate boots.",
+   img:{src:"https://upload.wikimedia.org/wikipedia/commons/a/ad/1981_Vivienne_Westwood_and_Malcolm_McLaren_dress_and_sash%2C_Pirates_collection.jpg",cap:"A screen-printed dress and sash from the collection, RISD Museum",by:"RISD Museum",lic:"CC0",page:"https://commons.wikimedia.org/wiki/File:1981_Vivienne_Westwood_and_Malcolm_McLaren_dress_and_sash,_Pirates_collection.jpg"},
+   clues:["The designer's first-ever catwalk show.","Squiggle prints, billowing shirts and slouchy buckled boots.","Co-created with Malcolm McLaren."]},
+  {designer:"Vivienne Westwood", name:"Anglomania", season:"AW", year:1993, city:"Paris",
+   icon:"Naomi Campbell toppling, laughing, off towering mock-croc platforms.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Vivienne_Westwood_Naomi_Campbell_shoes.jpg/960px-Vivienne_Westwood_Naomi_Campbell_shoes.jpg",cap:"The mock-croc platforms, on display in Sheffield",by:"Daniel Milner",lic:"CC BY 2.0",page:"https://commons.wikimedia.org/wiki/File:Vivienne_Westwood_Naomi_Campbell_shoes.jpg"},
+   clues:["Clan tartans, corsetry and a very British sense of dress-up.","Its mock-croc 'Super Elevated Gillie' platforms were extreme even by runway standards.","Naomi Campbell famously fell in those platforms on the runway."]},
+  {designer:"Prada", name:"Banal Eccentricity (Ugly Chic)", season:"SS", year:1996, city:"Milan",
+   icon:"Retro prints in bilious greens and browns, deliberately unflattering.",
+   clues:["Retro, geeky prints in deliberately sickly colours, like a bilious green.","The press coined a two-word nickname for its deliberately unflattering look.","It shaped a decade of 'bad taste' as good taste."]},
+  {designer:"Maison Martin Margiela", name:"Debut / Tabi", season:"SS", year:1989, city:"Paris",
+   icon:"Split-toe boots leaving red paint footprints across white cloth.",
+   clues:["The designer's first show, held at a Paris café-theatre.","Split-toe boots, dipped in red paint, left footprints on the runway cloth.","That boot is still made by the house today."]},
+  {designer:"Christian Dior", name:"Hobo / Clochards", season:"SS", year:2000, city:"Paris",
+   icon:"Couture gowns printed like newspaper.",
+   clues:["A couture collection inspired by people living on the streets of Paris.","Newspaper-print silk, exposed linings and deliberately ragged layering.","The newsprint pattern returned on bags and dresses for years after."]},
+  {designer:"Rick Owens", name:"Vicious", season:"SS", year:2014, city:"Paris",
+   icon:"Step teams stomping, scowling and chanting where models usually walk.",
+   clues:["The runway was taken over by step-dance teams from the US.","Performers stomped and chanted instead of walking.","It broke with the usual sample-size casting of a womenswear show."]},
+  {designer:"Helmut Lang", name:"The Internet Show", season:"AW", year:1998, city:"New York",
+   icon:"No runway at all: the collection on a computer screen.",
+   clues:["Instead of a runway show, the collection was shown online and on CD-ROM.","The designer had just moved the label's base to New York.","Anna Wintour reportedly called the format a huge mistake."]},
+  {designer:"Alexander McQueen", name:"Dante", season:"AW", year:1996, city:"London",
+   icon:"Masked models in lace and military jackets inside a church, a skeleton in the front row.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/House_of_McQueen_exhibition_2025_02_%28cropped%29.jpg/960px-House_of_McQueen_exhibition_2025_02_%28cropped%29.jpg",cap:"A mask from the show, on display in 2025",by:"Epicgenius",lic:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:House_of_McQueen_exhibition_2025_02_(cropped).jpg"},
+   clues:["Shown inside a Hawksmoor church in east London.","Lace, military jackets and masks, with war photography by Don McCullin printed onto clothes.","A skeleton sat in the front row."]},
+  {designer:"Alexander McQueen", name:"It's a Jungle Out There", season:"AW", year:1997, city:"London",
+   icon:"Jackets with twisted antelope horns jutting from the shoulders.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Jacket_from_It%27s_a_Jungle_Out_There_at_the_Savage_Beauty_exhibition_V%26A.jpg/960px-Jacket_from_It%27s_a_Jungle_Out_There_at_the_Savage_Beauty_exhibition_V%26A.jpg",cap:"The jacket from Look 35, at the V&A",by:"Isabell Schulz",lic:"CC BY-SA 2.0",page:"https://commons.wikimedia.org/wiki/File:Jacket_from_It%27s_a_Jungle_Out_There_at_the_Savage_Beauty_exhibition_V%26A.jpg"},
+   clues:["Inspired by the Thomson's gazelle, hunted prey of the African plains.","Jackets came with twisted antelope horns at the shoulders.","Shown in a London market against an iron wall with fake bullet holes; a car on set caught fire."]},
+  {designer:"Alexander McQueen", name:"Voss", season:"SS", year:2001, city:"London",
+   icon:"A glass box smashing open to reveal a masked woman covered in moths.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Alexander_McQueen_clamshell_dress_%2851611p%29.jpg/960px-Alexander_McQueen_clamshell_dress_%2851611p%29.jpg",cap:"The razor-clam-shell dress from the show, at The Met",by:"Rhododendrites",lic:"CC BY-SA 4.0",page:"https://commons.wikimedia.org/wiki/File:Alexander_McQueen_clamshell_dress_(51611p).jpg"},
+   clues:["The audience stared into a mirrored glass box until the lights came up inside it.","The set suggested a psychiatric ward; models could not see the audience.","At the finale, a box smashed open to reveal a masked woman covered in moths."]},
+  {designer:"Alexander McQueen", name:"Widows of Culloden", season:"AW", year:2006, city:"Paris",
+   icon:"A ghostly Kate Moss floating inside a glass pyramid.",
+   img:{src:"https://upload.wikimedia.org/wikipedia/commons/c/cc/Coat_from_Alexander_McQueen_Widows_collection.jpg",cap:"A coat from the collection, RISD Museum",by:"RISD Museum",lic:"CC0",page:"https://commons.wikimedia.org/wiki/File:Coat_from_Alexander_McQueen_Widows_collection.jpg"},
+   clues:["A return to the designer's Scottish heritage and the clan tartan of the family.","Highland dress: the family tartan alongside gamekeeper's tweeds.","The finale was a ghostly illusion of Kate Moss floating inside a glass pyramid."]},
+  {designer:"Alexander McQueen", name:"The Horn of Plenty", season:"AW", year:2009, city:"Paris",
+   icon:"Models with exaggerated, clown-like painted mouths, walking around a heap of smashed props.",
+   img:{src:"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Feather_dress_from_Horn_of_Plenty_by_Alexander_McQueen_at_Savage_Beauty.jpg/960px-Feather_dress_from_Horn_of_Plenty_by_Alexander_McQueen_at_Savage_Beauty.jpg",cap:"Look 45, a black feather dress, at the V&A",by:"Isabell Schulz",lic:"CC BY-SA 2.0",page:"https://commons.wikimedia.org/wiki/File:Feather_dress_from_Horn_of_Plenty_by_Alexander_McQueen_at_Savage_Beauty.jpg"},
+   clues:["The set was a heap of smashed props and mirrors from the designer's past shows.","Models wore exaggerated, clown-like painted mouths.","A dark satire of the fashion system, full of pastiches of the designer's past work."]},
+  {designer:"Hussein Chalayan", name:"Before Minus Now", season:"SS", year:2000, city:"London",
+   icon:"A white fibreglass dress whose panels opened by remote control.",
+   img:{src:"https://upload.wikimedia.org/wikipedia/commons/c/c2/Hussein_Chalayan%27s_remote-controlled_dress.jpg",cap:"The remote-control dress, on display",by:"saschapohflepp",lic:"CC BY 2.0",page:"https://commons.wikimedia.org/wiki/File:Hussein_Chalayan%27s_remote-controlled_dress.jpg"},
+   clues:["Technology meets dressmaking in a white, sculptural collection.","One dress was built from moulded fibreglass, like an airplane part.","Its panels opened by remote control, like the flaps on an aircraft wing."]},
+  {designer:"Hussein Chalayan", name:"One Hundred and Eleven", season:"SS", year:2007, city:"Paris",
+   icon:"Dresses shortening and reshaping themselves on the runway, moved by hidden motors.",
+   clues:["Dresses changed shape on the runway with nobody touching them.","Hidden motors made hemlines rise and fall, moving through a century of fashion.","Engineer Moritz Waldemeyer built the mechanisms."]},
+  {designer:"Comme des Garçons", name:"Holes", season:"AW", year:1982, city:"Paris",
+   icon:"A black sweater riddled with holes.",
+   clues:["Black, shapeless and deliberately unfinished, in the label's early Paris years.","Its signature knit was riddled with holes and called a 'lace sweater'.","The press reacted with the term 'Hiroshima chic'."]},
+  {designer:"Yohji Yamamoto", name:"Wedding", season:"SS", year:1999, city:"Paris",
+   icon:"Models peeling off one wedding dress to reveal another underneath.",
+   clues:["The entire collection explored a single garment for a single occasion.","Models removed one dress to reveal another underneath.","The designer wrote and performed the show's soundtrack."]},
+  {designer:"Rick Owens", name:"Cyclops", season:"SS", year:2016, city:"Paris",
+   icon:"Women carrying other women strapped to their bodies like living backpacks.",
+   clues:["Some models carried other people on their bodies, strapped on like slings.","The 'worn' models hung upside down or sideways from the walking ones.","A collection about women raising women."]},
+  {designer:"Jean Paul Gaultier", name:"Chic Rabbis (Les Rabbins Chics)", season:"AW", year:1993, city:"Paris",
+   icon:"Long black coats, wide-brimmed hats and curled sidelocks.",
+   clues:["Long black coats, wide-brimmed hats and curled sidelocks.","It borrowed from the dress of Hasidic Jewish men in New York.","The press reaction was split between tribute and controversy."]},
+  {designer:"Thierry Mugler", name:"Cirque d'Hiver", season:"AW", year:1995, city:"Paris",
+   icon:"Supermodels in sculpted gowns parading under a historic circus dome.",
+   clues:["A 20th-anniversary show staged as a huge public spectacle.","James Brown performed, and the audience filled a historic Paris circus building.","Around 300 looks over an hour, with supermodels and celebrity cameos."]},
+  {designer:"Thierry Mugler", name:"Les Insectes", season:"SS", year:1997, city:"Paris",
+   icon:"A model mid-metamorphosis, half woman, half insect, in fly-eyed sunglasses.",
+   clues:["The designer's first spring-summer haute couture show.","Models appeared mid-metamorphosis, half woman, half insect.","Insect-eyed 'Fly' sunglasses from the show are now in a Paris fashion museum."]},
+  {designer:"Vivienne Westwood", name:"Nostalgia of Mud", season:"AW", year:1982, city:"Paris",
+   icon:"Layered skirts, raw sheepskin and bras worn over clothes, under bowler hats.",
+   clues:["Raw-cut sheepskin, layered skirts and bras worn as outerwear.","Its full skirts and bowler hats were inspired by Peruvian women.","The collection is also known by a one-word name: Buffalo."]},
+  {designer:"Vivienne Westwood", name:"Witches", season:"AW", year:1983, city:"Paris",
+   icon:"Oversized clothes covered in Keith Haring's graffiti figures.",
+   clues:["The last collection the designer made with Malcolm McLaren.","Its prints came from a New York graffiti artist.","Its prints feature the drawings of Keith Haring."]},
+  {designer:"Maison Martin Margiela", name:"Oversized", season:"AW", year:2000, city:"Paris",
+   icon:"Clothes blown up to giant size, hanging off the models.",
+   clues:["Every garment was blown up to the size of a giant.","Garments were scaled up to an Italian size 78.","Fit was faked: proportions scaled up as if for a body that doesn't exist."]},
+  {designer:"Gucci", name:"Tom Ford's Velvet Hipsters", season:"AW", year:1995, city:"Milan",
+   icon:"Velvet hipsters slung low and a jewel-coloured satin shirt left unbuttoned.",
+   clues:["The collection that turned a struggling Italian leather house into the hottest name in fashion.","Low-slung velvet trousers, open satin shirts and fur coats.","The look became the template for '90s sex-appeal minimalism."]},
+  {designer:"Chanel", name:"Supermarket", season:"AW", year:2014, city:"Paris",
+   icon:"Models pushing shopping carts down aisles of branded groceries.",
+   clues:["The Grand Palais was turned into a store, stocked with branded groceries.","Models pushed shopping carts down the aisles.","Guests raided the shelves for souvenirs after the show."]},
+  {designer:"Rick Owens", name:"Sphinx", season:"AW", year:2015, city:"Paris",
+   icon:"Peacoats and cut-out knits, the models' faces gilded with metal leaf.",
+   img:{src:"https://upload.wikimedia.org/wikipedia/commons/6/68/2015_Rick_Owens_man%27s_jumpsuit%2C_Sphinx_collection%2C_cashmere_knit_01.jpg",cap:"A hand-knitted cashmere jumpsuit from the collection, RISD Museum",by:"RISD Museum",lic:"CC0",page:"https://commons.wikimedia.org/wiki/File:2015_Rick_Owens_man%27s_jumpsuit,_Sphinx_collection,_cashmere_knit_01.jpg"},
+   clues:["A strong menswear line-up of peacoats and tailored outerwear, with gold and silver leaf on the models' faces.","Peep-hole cut-outs in tunics and knits flashed bare skin as the models walked.","A few looks exposed the models' genitals; the title is a riddling creature from myth."]},
+  {designer:"Saint Laurent", name:"Grunge", season:"AW", year:2013, city:"Paris",
+   icon:"Plaid shirts and thrift-store '90s dressing on a Paris runway.",
+   clues:["A womenswear show steeped in '90s California grunge, shown to stunned Paris editors.","Some guests openly laughed, and one major review said almost nothing looked new.","Courtney Love praised it and called the designer a genius."]},
+  {designer:"Junya Watanabe", name:"Techno Couture", season:"AW", year:2000, city:"Paris",
+   icon:"Huge honeycomb ruffs framing the face like a Rembrandt portrait.",
+   clues:["It followed a show where artificial rain fell on the runway.","Ruffs like those in Rembrandt-era portraits, made from honeycomb-folded synthetic fabric.","The ruffs collapse flat enough to post in an envelope; the designer named the season with a two-word phrase."]},
+  {designer:"Maison Martin Margiela", name:"Playground", season:"SS", year:1990, city:"Paris",
+   icon:"Models on a dirt runway while local children watch and run alongside.",
+   clues:["Shown far from the usual venues, in Paris's 20th arrondissement.","Neighbourhood children drew the invitations.","Local kids sat among the guests and ran alongside the models on a run-down playground."]},
+];
+
+/* ---------- Daily selection ---------- */
+const LAUNCH = new Date(2026,10,21); // first lot
+const DAY = 864e5;
+function dayNumber(d=new Date()){const a=new Date(d.getFullYear(),d.getMonth(),d.getDate());return Math.round((a-LAUNCH)/DAY);}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function orderFor(cycle){const idx=ARCHIVE.map((_,i)=>i);const r=rng(9071+cycle*31);for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}return idx;}
+const today = Math.max(0, dayNumber());
+const cycle = Math.floor(today/ARCHIVE.length);
+const DAILY_ANSWER = ARCHIVE[orderFor(cycle)[today%ARCHIVE.length]];
+const DAILY_LOT = String(today+1).padStart(3,"0");
+const MAX = 6;
+
+const decade = y => `'${String(y).slice(2,3)}0s`;
+const initials = s => s.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]+".").join(" ");
+/* Current round. Daily mode uses today's lot; practice mode draws random lots without repeats until the archive runs out. */
+let mode="daily", ANSWER, LOT, clueList, state, practiceRound=0, practiceBag=[];
+/* Clues 1-3 are written, 4 and 5 are generated, and 6 is the show's iconic image (with a free photo when there is one). */
+function setAnswer(e){ANSWER=e;clueList=[...e.clues,`Shown in ${e.city} in the ${decade(e.year)}.`,`The designer or house's initials: ${initials(e.designer)}`,{icon:e.icon,img:e.img}];}
+function drawPractice(){
+  if(!practiceBag.length){practiceBag=ARCHIVE.map((_,i)=>i).sort(()=>Math.random()-.5);}
+  let i=practiceBag.pop(); if(ARCHIVE[i]===ANSWER&&practiceBag.length){practiceBag.unshift(i);i=practiceBag.pop();}
+  return ARCHIVE[i];
+}
+const label = e => `${e.designer} · ${e.name}`;
+const seasonCode = e => `${e.season}${String(e.year).slice(2)}`;
+const seasonLong = e => `${e.season==="SS"?"spring summer":"fall winter"} ${e.year}`;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function videoUrl(e){
+  if(e.video) return e.video;
+  const q=`${e.designer} ${e.name.replace(/[()/]/g," ")} ${seasonLong(e)} show`.replace(/\s+/g," ");
+  return "https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+}
+
+/* ---------- Storage (per-viewer, optional) ---------- */
+const KEY="archivle:v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{};}catch{return{};}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch{}}
+const store = load();
+store.days = store.days||{};
+store.stats = store.stats||{played:0,wins:0,streak:0,best:0,dist:[0,0,0,0,0,0],lastWin:null};
+store.practice = store.practice||{played:0,wins:0,run:0,bestRun:0};
+store.sm = store.sm||{best:0,run:0,cur:null,guesses:[]}; // streak mode: current run and the round in progress
+const dailyState = store.days[today] || (store.days[today]={guesses:[],done:false,won:false});
+
+/* ---------- Rendering ---------- */
+const $=id=>document.getElementById(id);
+const input=$("guess"), list=$("list"), submit=$("submit");
+function setMode(m){
+  mode=m;
+  const sm=store.sm;
+  if(m==="daily"){setAnswer(DAILY_ANSWER);LOT=DAILY_LOT;state=dailyState;}
+  else if(m==="practice"){practiceRound++;setAnswer(drawPractice());LOT=`P${String(practiceRound).padStart(2,"0")}`;state={guesses:[],done:false,won:false};}
+  else{
+    /* Streak rounds are saved, so leaving or reloading the page resumes the same collection instead of skipping it. */
+    const cur=sm.cur&&entryByLabel(sm.cur);
+    if(cur){setAnswer(cur);} else {setAnswer(drawPractice());sm.cur=label(ANSWER);sm.guesses=[];save();}
+    LOT=String(sm.run+1).padStart(2,"0");
+    state={guesses:sm.guesses,done:false,won:false};
+  }
+  $("lot").textContent=m==="daily"?`Lot ${LOT}`:m==="practice"?`Practice · round ${practiceRound}`:`Streak · ${sm.run} in a row`;
+  $("giveUp").hidden = m!=="practice";
+  $("modeDaily").setAttribute("aria-pressed",m==="daily");
+  $("modePractice").setAttribute("aria-pressed",m==="practice");
+  $("modeStreak").setAttribute("aria-pressed",m==="streak");
+  ["fDesigner","fSeason","fCity"].forEach(id=>{$(id).className="redact";$(id).textContent="?";});
+  input.value="";submit.disabled=true;$("msg").textContent="";list.hidden=true;input.setAttribute("aria-expanded","false");
+  render(false);
+}
+$("date").textContent=new Date().toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+$("poolSize").textContent=ARCHIVE.length;
+
+function score(g){
+  const yd=ANSWER.year-g.year;
+  return {
+    designer: g.designer===ANSWER.designer?"hit":"miss",
+    season: g.season===ANSWER.season?"hit":"miss",
+    year: yd===0?"hit":Math.abs(yd)<=3?"near":"miss",
+    arrow: yd>0?"↑":yd<0?"↓":"",
+    city: g.city===ANSWER.city?"hit":"miss",
+  };
+}
+const entryByLabel = l => ARCHIVE.find(e=>label(e)===l);
+
+function renderLook(){
+  const look=$("look"), mid=$("lookMid");
+  look.classList.toggle("solved",state.done);
+  if(state.done){
+    mid.innerHTML=`<b class="house">${esc(ANSWER.designer)}</b><span class="withheld cap">${state.won?"Identified":"Unclaimed"} · ${seasonCode(ANSWER)}</span>`;
+    fitHouse();
+    $("title").textContent=ANSWER.name;
+    $("crumb").textContent=`Archive / ${ANSWER.designer} / ${seasonCode(ANSWER)}`;
+  } else {
+    mid.innerHTML=`<b class="lotnum">${esc(LOT)}</b><span class="withheld cap">Image withheld until identified</span>`;
+    $("title").textContent="Unidentified collection";
+    $("crumb").textContent=mode==="daily"?`Archive / Lot ${LOT}`:mode==="practice"?`Archive / Practice round ${practiceRound}`:`Archive / Streak, collection ${store.sm.run+1}`;
+  }
+}
+/* Shrink the house wordmark until its longest word fits the tile, so names never break mid-word. */
+function fitHouse(){
+  const h=document.querySelector(".house"); if(!h) return;
+  let fs=Math.min(76,Math.max(30,h.clientWidth/5)); h.style.fontSize=fs+"px";
+  while(h.scrollWidth>h.clientWidth+1&&fs>16){fs-=2;h.style.fontSize=fs+"px";}
+}
+const lookObserver=new ResizeObserver(()=>fitHouse()); lookObserver.observe($("look"));
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitHouse);
+function renderClues(fresh){
+  const n = state.done ? clueList.length : Math.min(clueList.length, state.guesses.length+1);
+  $("clueCount").textContent = state.done ? `All ${clueList.length} clues` : `${n} of ${clueList.length} clues unlocked`;
+  $("clues").innerHTML = clueList.map((c,i)=>{
+    const icon=typeof c==="object", cls=fresh&&i===n-1?"fresh":"";
+    if(i>=n) return `<li class="locked"><i>${i+1}</i><p>${icon?"Iconic image · ":""}Unlocks after guess ${i}</p></li>`;
+    if(!icon) return `<li class="${cls}"><i>${i+1}</i><p>${esc(c)}</p></li>`;
+    const im=c.img;
+    return `<li class="${cls}"><i>${i+1}</i><div><p><span class="kicker cap">The iconic image</span>${esc(c.icon)}</p>${im?`<figure class="iconic"><img src="${esc(im.src)}" alt="${esc(im.cap)}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(im.cap)}. Photo: <a href="${esc(im.page)}" target="_blank" rel="noopener">${esc(im.by)}</a>, ${esc(im.lic)}, via Wikimedia Commons.</figcaption></figure>`:""}</div></li>`;
+  }).join("");
+  /* Where images can't load (the Claude artifact blocks remote images), keep the written description and drop the empty frame. */
+  $("clues").querySelectorAll(".iconic img").forEach(img=>{
+    const fail=()=>img.closest(".iconic").classList.add("noimg");
+    img.addEventListener("error",fail);
+    if(img.complete&&!img.naturalWidth) fail();
+  });
+  const sc = state.guesses.map(l=>score(entryByLabel(l)));
+  const reveal=(id,ok,val)=>{const el=$(id);if(ok||state.done){el.textContent=val;el.classList.remove("redact");}};
+  reveal("fDesigner", sc.some(s=>s.designer==="hit"), ANSWER.designer);
+  reveal("fSeason", sc.some(s=>s.season==="hit"&&s.year==="hit"), seasonCode(ANSWER));
+  reveal("fCity", sc.some(s=>s.city==="hit"), ANSWER.city);
+}
+function renderRows(newest){
+  let html="";
+  const rowCount = mode!=="practice" ? MAX : Math.max(MAX, state.guesses.length + (state.done?0:1));
+  for(let i=0;i<rowCount;i++){
+    const l=state.guesses[i];
+    if(!l){html+=`<div class="grow"><div class="cell name"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div><div class="cell"></div></div>`;continue;}
+    const e=entryByLabel(l), s=score(e);
+    html+=`<div class="grow${newest&&i===state.guesses.length-1?" new":""}">
+      <div class="cell name">${esc(e.name)}<small>${esc(e.designer)}</small></div>
+      <div class="cell ${s.designer}">${esc(e.designer)}</div>
+      <div class="cell ${s.season}">${e.season}</div>
+      <div class="cell ${s.year}">${e.year}<em>${s.arrow}</em></div>
+      <div class="cell ${s.city}">${esc(e.city)}</div></div>`;
+  }
+  $("rows").innerHTML=html;
+}
+function shareText(){
+  const m={hit:"⬛",near:"🔲",miss:"⬜"};
+  const rows=state.guesses.map(l=>{const s=score(entryByLabel(l));return m[s.designer]+m[s.season]+m[s.year]+m[s.city];});
+  if(mode==="practice") return `Archivle practice · ${state.won?`solved in ${state.guesses.length}`:`gave up after ${state.guesses.length}`}\n${rows.join("\n")}`;
+  if(mode==="streak") return `Archivle streak · ${state.won?`${store.sm.run} in a row`:`ended at ${state.endedAt}`}\n${rows.join("\n")}`;
+  return `Archivle ${LOT} ${state.won?state.guesses.length:"X"}/${MAX}\n${rows.join("\n")}`;
+}
+function renderResult(){
+  const r=$("result");
+  if(!state.done){r.hidden=true;$("guessbox").hidden=false;return;}
+  $("guessbox").hidden=true; r.hidden=false;
+  const n=state.guesses.length;
+  const pr=store.practice, sm=store.sm;
+  const head = state.won ? (n===1?"Authenticated on sight":n<=3?"Sharp eye":"Found it in the racks") : mode==="streak" ? "Streak over" : "Lot unclaimed";
+  const note = mode==="daily"
+    ? (state.won?`Solved in ${n} of ${MAX}.`:"Out of guesses. Every clue is now unlocked above.")
+    : mode==="streak"
+    ? (state.won?`Solved in ${n} of ${MAX}. That's ${sm.run} in a row; your best is ${sm.best}.`:`Out of guesses. ${state.endedAt?`Your run ended at ${state.endedAt}.`:"No run this time."} Your best is ${sm.best}.`)
+    : `${state.won?`Solved in ${n} guess${n===1?"":"es"}.`:`Revealed after ${n} guess${n===1?"":"es"}.`} Practice record: ${pr.wins} of ${pr.played} solved, current run ${pr.run}, best run ${pr.bestRun}.`;
+  const actions = mode==="daily"
+    ? `<button class="btn cap" id="shareBtn">Copy result</button><button class="btn ghost cap" id="toPractice">Keep playing in practice</button>`
+    : mode==="streak"
+    ? `<button class="btn cap" id="nextStreak">${state.won?"Next collection":"Start a new streak"}</button><button class="btn ghost cap" id="shareBtn">Copy result</button>`
+    : `<button class="btn cap" id="nextRound">Next collection</button><button class="btn ghost cap" id="shareBtn">Copy result</button>`;
+  r.innerHTML=`<h2>${head}</h2>
+    <p>${note}</p>
+    <a class="watch cap" id="watch" href="${esc(videoUrl(ANSWER))}" target="_blank" rel="noopener"><span>${ANSWER.video?"Watch the show on YouTube":"Find the show on YouTube"}</span><span aria-hidden="true">↗</span></a>
+    <div class="actions">${actions}</div>
+    ${mode==="daily"?`<p class="next cap">Next lot in <span id="next"></span></p>`:""}
+    <div id="shareSlot"></div>`;
+  if($("nextRound")) $("nextRound").onclick=()=>{setMode("practice");input.focus();};
+  if($("toPractice")) $("toPractice").onclick=()=>{setMode("practice");input.focus();};
+  if($("nextStreak")) $("nextStreak").onclick=()=>{setMode("streak");input.focus();};
+  $("shareBtn").onclick=async()=>{
+    const t=shareText();
+    try{await navigator.clipboard.writeText(t);$("shareBtn").textContent="Copied";}
+    catch{ $("shareSlot").innerHTML=`<textarea class="share-fallback" rows="${state.guesses.length+1}" readonly id="shareTa"></textarea>`;const ta=$("shareTa");ta.value=t;ta.select();}
+  };
+  tick();
+}
+function tick(){
+  const now=new Date(), mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  const s=Math.max(0,Math.floor((mid-now)/1000));
+  const p=v=>String(v).padStart(2,"0");
+  const t=`${p(Math.floor(s/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`;
+  $("barNext").textContent=t;
+  const el=$("next"); if(el) el.textContent=t;
+}
+tick(); setInterval(tick,1000);
+
+function renderStats(){
+  const st=store.stats, pct=st.played?Math.round(st.wins/st.played*100):0;
+  $("statsGrid").innerHTML=[["Played",st.played],["Win %",pct],["Streak",st.streak],["Best",st.best]].map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join("");
+  const mx=Math.max(1,...st.dist);
+  $("dist").innerHTML=st.dist.map((v,i)=>`<div><span>${i+1}</span><s class="${mode==="daily"&&state.won&&state.guesses.length===i+1?"me":""}" style="width:${Math.max(8,v/mx*100)}%">${v}</s></div>`).join("");
+  const pr=store.practice, sm=store.sm;
+  $("modeRecord").textContent=`Streak mode: best run ${sm.best}, current run ${sm.run}. Practice: ${pr.wins} of ${pr.played} solved.`;
+}
+function render(fresh){renderLook();renderClues(fresh);renderRows(fresh);renderResult();renderStats();}
+
+/* ---------- Guess input ---------- */
+let matches=[], active=-1;
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");}
+function updateList(){
+  const q=norm(input.value.trim());
+  submit.disabled=!entryByLabel(input.value);
+  if(!q){list.hidden=true;input.setAttribute("aria-expanded","false");return;}
+  matches=ARCHIVE.filter(e=>norm(label(e)).includes(q)).sort((a,b)=>label(a).localeCompare(label(b)));
+  active=matches.length?0:-1;
+  list.innerHTML=matches.length?matches.map((e,i)=>`<li role="option" id="opt${i}" data-i="${i}" aria-selected="${i===active}" class="${state.guesses.includes(label(e))?"used":""}">${esc(e.name)}<small>${esc(e.designer)}</small></li>`).join("")
+    :`<li aria-disabled="true"><span>Not in the archive yet</span></li>`;
+  list.hidden=false;input.setAttribute("aria-expanded","true");
+}
+function pick(i){const e=matches[i];if(!e)return;input.value=label(e);list.hidden=true;input.setAttribute("aria-expanded","false");submit.disabled=false;submit.focus();}
+input.addEventListener("input",updateList);
+input.addEventListener("keydown",ev=>{
+  if(list.hidden&&ev.key==="Enter"){ev.preventDefault();doGuess();return;}
+  if(list.hidden) return;
+  if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ev.preventDefault();if(!matches.length)return;active=(active+(ev.key==="ArrowDown"?1:-1)+matches.length)%matches.length;
+    [...list.children].forEach((li,i)=>li.setAttribute("aria-selected",i===active));list.children[active]?.scrollIntoView({block:"nearest"});}
+  else if(ev.key==="Enter"){ev.preventDefault();pick(active);}
+  else if(ev.key==="Escape"){list.hidden=true;}
+});
+list.addEventListener("mousedown",ev=>{const li=ev.target.closest("li[data-i]");if(li){ev.preventDefault();pick(+li.dataset.i);}});
+input.addEventListener("blur",()=>setTimeout(()=>list.hidden=true,120));
+submit.addEventListener("click",doGuess);
+
+function doGuess(){
+  if(state.done) return;
+  const e=entryByLabel(input.value);
+  if(!e){$("msg").textContent="Pick a collection from the list.";return;}
+  if(state.guesses.includes(label(e))){$("msg").textContent="Already guessed.";return;}
+  state.guesses.push(label(e)); $("msg").textContent=""; list.hidden=true; input.setAttribute("aria-expanded","false");
+  input.value=""; submit.disabled=true;
+  const won=e===ANSWER;
+  if(won||(mode!=="practice"&&state.guesses.length>=MAX)){
+    state.done=true; state.won=won;
+    if(mode==="daily"){
+      const st=store.stats; st.played++;
+      if(won){st.wins++;st.dist[state.guesses.length-1]++;st.streak=(st.lastWin===today-1?st.streak:0)+1;st.best=Math.max(st.best,st.streak);st.lastWin=today;}
+      else st.streak=0;
+    } else if(mode==="streak"){
+      const sm=store.sm; sm.cur=null; sm.guesses=[];
+      if(won){sm.run++;sm.best=Math.max(sm.best,sm.run);} else {state.endedAt=sm.run;sm.run=0;}
+    } else {
+      const pr=store.practice; pr.played++;
+      if(won){pr.wins++;pr.run++;pr.bestRun=Math.max(pr.bestRun,pr.run);} else pr.run=0;
+    }
+  }
+  save(); render(true);
+  if(!state.done) input.focus();
+}
+
+/* ---------- Panels ---------- */
+function toggle(btn,panel,other,otherBtn){const open=panel.hidden;panel.hidden=!open;btn.setAttribute("aria-expanded",open);if(open){other.hidden=true;otherBtn.setAttribute("aria-expanded","false");}}
+$("helpBtn").onclick=()=>toggle($("helpBtn"),$("help"),$("statsPanel"),$("statsBtn"));
+$("statsBtn").onclick=()=>toggle($("statsBtn"),$("statsPanel"),$("help"),$("helpBtn"));
+if(!store.seenHelp){$("help").hidden=false;$("helpBtn").setAttribute("aria-expanded","true");store.seenHelp=true;save();}
+
+$("giveUp").onclick=()=>{
+  if(mode!=="practice"||state.done) return;
+  state.done=true; state.won=false;
+  const pr=store.practice; pr.played++; pr.run=0;
+  save(); render(true);
+};
+$("modeDaily").onclick=()=>{if(mode!=="daily")setMode("daily");};
+$("modePractice").onclick=()=>{if(mode!=="practice")setMode("practice");};
+$("modeStreak").onclick=()=>{if(mode!=="streak")setMode("streak");};
+setMode("daily");
+</script>
+</body>
+</html>
