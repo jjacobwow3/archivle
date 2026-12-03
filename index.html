@@ -199,7 +199,7 @@ footer b{color:var(--ink);font-weight:700}
   <section class="panel" id="help" hidden>
     <h2 class="cap">How to play</h2>
     <div class="body">
-      <p>Name today's archive collection in six guesses. Each wrong guess unlocks another clue; the sixth and last is the show's most iconic image.</p>
+      <p>Name today's archive collection in six guesses. Each wrong guess unlocks another clue, up to five; the fifth and last is the show's most iconic image.</p>
       <ul>
         <li><b>Designer</b>, <b>Season</b> (SS or AW) and <b>City</b> turn green on a match and red on a miss.</li>
         <li><b>Year</b> turns green on a match, yellow within 3 years and red otherwise; the arrow points toward the answer.</li>
@@ -519,11 +519,10 @@ const DAILY_LOT = String(today+1).padStart(3,"0");
 const MAX = 6;
 
 const decade = y => `'${String(y).slice(2,3)}0s`;
-const initials = s => s.split(/\s+/).filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]+".").join(" ");
 /* Current round. Daily mode uses today's lot; practice mode draws random lots without repeats until the archive runs out. */
 let mode="daily", ANSWER, LOT, clueList, state, practiceRound=0, practiceBag=[];
-/* Clues 1-3 are written, 4 and 5 are generated, and 6 is the show's iconic image (with a free photo when there is one). */
-function setAnswer(e){ANSWER=e;clueList=[...e.clues,`Shown in ${e.city} in the ${decade(e.year)}.`,`The designer or house's initials: ${initials(e.designer)}`,{icon:e.icon,img:e.img}];}
+/* Clues 1-3 are written, 4 is generated, and 5 is the show's iconic image (with a photo when there is one). */
+function setAnswer(e){ANSWER=e;clueList=[...e.clues,`Shown in ${e.city} in the ${decade(e.year)}.`,{icon:e.icon,img:e.img}];}
 function drawPractice(){
   if(!practiceBag.length){practiceBag=ARCHIVE.map((_,i)=>i).sort(()=>Math.random()-.5);}
   let i=practiceBag.pop(); if(ARCHIVE[i]===ANSWER&&practiceBag.length){practiceBag.unshift(i);i=practiceBag.pop();}

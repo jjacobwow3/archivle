@@ -4,8 +4,8 @@ A daily guessing game for archive fashion. Each day there is one runway collecti
 
 ## How to play
 
-- You get six guesses. Each wrong guess unlocks another clue.
-- Clues 1 to 3 are written for each collection. Clue 4 gives the city and decade, clue 5 the designer's initials, and clue 6 the show's most iconic image.
+- You get six guesses. Each wrong guess unlocks another clue, up to five.
+- Clues 1 to 3 are written for each collection. Clue 4 gives the city and decade, and clue 5 is the show's most iconic image.
 - Each guess is scored on designer, season (SS or AW), year and city:
   - A match turns green.
   - A year within 3 turns yellow, with an arrow pointing toward the answer.
