@@ -5,7 +5,7 @@ A daily guessing game for archive fashion. Each day there is one runway collecti
 ## How to play
 
 - You get six guesses. Each wrong guess unlocks another clue, up to five.
-- Clues 1 to 3 are written for each collection. Clue 4 gives the city and decade, and clue 5 is the show's most iconic image.
+- Clues 1 to 3 are written for each collection. Clue 4 gives the city and decade, and clue 5 is a photo from the show.
 - Each guess is scored on designer, season (SS or AW), year and city:
   - A match turns green.
   - A year within 3 turns yellow, with an arrow pointing toward the answer.
@@ -37,9 +37,9 @@ Adding entries changes the order of future daily lots.
 
 ## Credits
 
-Every collection has a photo in its final clue. They come from two places:
+Every collection has a photo in its final clue, stored in `images/`. They come from two places:
 
-- **Wikimedia Commons (19 collections):** freely licensed images, hot-linked from Wikimedia's servers. Each is credited in the game with its photographer, licence and a link to its file page.
-- **The `images/` folder (48 collections):** runway and press photos whose photographers and licences are unknown, so they carry no credit. Any of them will be removed on request from the rights holder.
+- **Wikimedia Commons (19 collections):** freely licensed images, copied at 1280px wide. Each is credited in the game with its photographer, licence and a link to its file page.
+- **Other sources (48 collections):** runway and press photos whose photographers and licences are unknown, so they carry no credit. Any of them will be removed on request from the rights holder.
 
 The game is a fan project and is not affiliated with any of the designers or houses named.
