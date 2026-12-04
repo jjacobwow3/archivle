@@ -116,6 +116,8 @@ h1{margin:0;font-family:var(--display);font-weight:700;font-stretch:100%;font-si
 .btn.ghost{background:transparent;color:var(--ink)}
 .watch{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;border-block:1px solid var(--hair);text-decoration:none}
 .watch:hover span:first-child{text-decoration:underline;text-underline-offset:4px}
+.watch .yt{display:inline-flex;align-items:center;gap:10px}
+.watch .yt svg{flex:none;display:block}
 .next{color:var(--mute);font-variant-numeric:tabular-nums}
 .share-fallback{width:100%;font:13px/1.4 var(--text);background:var(--photo);color:var(--ink);border:1px solid var(--hair);padding:8px}
 
@@ -445,8 +447,8 @@ const ARCHIVE = [
    clues:["The audience stared into a mirrored glass box until the lights came up inside it.","The set suggested a psychiatric ward; models could not see the audience.","At the finale, a box smashed open to reveal a masked woman covered in moths."]},
   {designer:"Alexander McQueen", name:"Widows of Culloden", season:"AW", year:2006, city:"Paris",
    icon:"A ghostly Kate Moss floating inside a glass pyramid.",
-   img:{src:"images/mcqueen-aw06.jpg",cap:"A coat from the collection, RISD Museum",by:"RISD Museum",lic:"CC0",page:"https://commons.wikimedia.org/wiki/File:Coat_from_Alexander_McQueen_Widows_collection.jpg"},
-   clues:["A return to the designer's Scottish heritage and the clan tartan of the family.","Highland dress: the family tartan alongside gamekeeper's tweeds.","The finale was a ghostly illusion of Kate Moss floating inside a glass pyramid."]},
+   img:{src:"images/mcqueen-aw06.png",cap:"Kate Moss's hologram, the show's finale",by:"",lic:"",page:""},
+   clues:["A return to the designer's Scottish heritage and the clan tartan of the family.","Highland dress: the family tartan alongside gamekeeper's tweeds.","The title points to the 1746 battle that crushed the last Jacobite rising."]},
   {designer:"Alexander McQueen", name:"The Horn of Plenty", season:"AW", year:2009, city:"Paris",
    icon:"Models with exaggerated, clown-like painted mouths, walking around a heap of smashed props.",
    img:{src:"images/mcqueen-aw09.jpg",cap:"Look 45, a black feather dress, at the V&A",by:"Isabell Schulz",lic:"CC BY-SA 2.0",page:"https://commons.wikimedia.org/wiki/File:Feather_dress_from_Horn_of_Plenty_by_Alexander_McQueen_at_Savage_Beauty.jpg"},
@@ -667,7 +669,7 @@ function renderResult(){
     : `<button class="btn cap" id="nextRound">Next collection</button><button class="btn ghost cap" id="shareBtn">Copy result</button>`;
   r.innerHTML=`<h2>${head}</h2>
     <p>${note}</p>
-    <a class="watch cap" id="watch" href="${esc(videoUrl(ANSWER))}" target="_blank" rel="noopener"><span>${ANSWER.video?"Watch the show on YouTube":"Find the show on YouTube"}</span><span aria-hidden="true">↗</span></a>
+    <a class="watch cap" id="watch" href="${esc(videoUrl(ANSWER))}" target="_blank" rel="noopener"><span class="yt"><svg width="25" height="18" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0000"/><path d="M11.2 5.7v8.6l7.4-4.3z" fill="#fff"/></svg>${ANSWER.video?"Watch the show on YouTube":"Find the show on YouTube"}</span><span aria-hidden="true">↗</span></a>
     <div class="actions">${actions}</div>
     ${mode==="daily"?`<p class="next cap">Next lot in <span id="next"></span></p>`:""}
     <div id="shareSlot"></div>`;
