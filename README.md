@@ -22,7 +22,7 @@ Stats are kept in your browser's local storage.
 
 ## The archive
 
-There are 71 collections, listed in the `ARCHIVE` array near the top of the script in `index.html`. `collections.xlsx` is a copy of that list with fact-check notes; the game file is the source of truth.
+There are 67 collections, listed in the `ARCHIVE` array near the top of the script in `index.html`. `collections.xlsx` is a copy of that list with fact-check notes; the game file is the source of truth.
 
 To add a collection, add an entry to `ARCHIVE`. The `img` and `video` fields are optional.
 
@@ -37,8 +37,9 @@ Adding entries changes the order of future daily lots.
 
 ## Credits
 
-Most photos in the final clue are freely licensed images from Wikimedia Commons, hot-linked from Wikimedia's servers. Each is credited in the game with its photographer, licence and a link to its file page. Collections without a photo get a written description instead.
+Every collection has a photo in its final clue. They come from two places:
 
-The one exception is the Balenciaga AW17 runway photo in `images/`. Its photographer and licence are unknown, so it carries no credit. It will be removed on request from the rights holder.
+- **Wikimedia Commons (19 collections):** freely licensed images, hot-linked from Wikimedia's servers. Each is credited in the game with its photographer, licence and a link to its file page.
+- **The `images/` folder (48 collections):** runway and press photos whose photographers and licences are unknown, so they carry no credit. Any of them will be removed on request from the rights holder.
 
 The game is a fan project and is not affiliated with any of the designers or houses named.
