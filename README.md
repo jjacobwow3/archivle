@@ -37,9 +37,9 @@ Adding entries changes the order of future daily lots.
 
 ## Credits
 
-Every collection but one has a photo in its final clue, stored in `images/` (Balmain AW16 has none yet). They come from two places:
+Every collection has a photo in its final clue, stored in `images/`. They come from two places:
 
 - **Wikimedia Commons (18 collections):** freely licensed images, copied at 1280px wide. Each is credited in the game with its photographer, licence and a link to its file page.
-- **Other sources (49 collections):** runway and press photos whose photographers and licences are unknown, so they carry no credit. Any of them will be removed on request from the rights holder.
+- **Other sources (50 collections):** runway and press photos whose photographers and licences are unknown, so they carry no credit. Any of them will be removed on request from the rights holder.
 
 The game is a fan project and is not affiliated with any of the designers or houses named.
